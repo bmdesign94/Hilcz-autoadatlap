@@ -1,0 +1,2 @@
+# Hilcz-autoadatlap
+Hilcz autoallapotfelmero
