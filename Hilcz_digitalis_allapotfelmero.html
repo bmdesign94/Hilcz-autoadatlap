@@ -59,8 +59,14 @@ button:disabled{opacity:.6;cursor:wait}
 @media(max-width:650px){.actions button{flex:1;min-width:0;padding:11px 6px;font-size:14px}.actions button.green{flex:2}}
 .end-actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:4px 0 8px}.end-actions button{flex:1;min-width:200px;max-width:340px}
 .html-export{text-align:center;margin:6px 0 0}.html-export button{background:none;color:var(--blue);text-decoration:underline;font-weight:normal;padding:6px}
-.eqsel{width:auto!important;min-width:170px}</style></head>
+.eqsel{width:auto!important;min-width:170px}.signature{position:relative;min-height:0!important;border-bottom:1px solid #333;margin-top:15px}
+.sigpad{display:block;width:100%;height:130px;touch-action:none;-webkit-user-select:none;user-select:none;background:#fafcfd;border:1px dashed #aebbc6;border-bottom:0;border-radius:6px 6px 0 0;cursor:crosshair}
+.sig-hint{position:absolute;left:8px;top:6px;font-size:12px;color:#8a98a5;pointer-events:none}
+.sig-clear{position:absolute;top:4px;right:4px;padding:5px 10px;font-size:12px;background:#52616d}
+.nojs-warn{position:sticky;top:0;z-index:60;background:#b00020;color:#fff;padding:12px 14px;font-size:15px;line-height:1.4;text-align:center}
+@media print{.sigpad{border:0;background:none}}</style></head>
 <body>
+<div id="nojsWarn" class="nojs-warn"><b>Figyelem: ebben a nézetben az űrlap nem működik.</b><br>A fájlt egy előnézet nyitotta meg, amely nem futtat programot (pl. iPhone Fájlok / OneDrive / Mail előnézet), ezért a rajz téglalapjai, a listák, az aláírás és a mentés nem működnek. Nyissa meg az oldalt böngészőben (Safari / Chrome).</div>
 <header><div class="brand">Hilcz és Fia Kft<small>7122 Kakasd, Kossuth u 8/0. · Tel:74/431-908 · Web: www.hilcz.hu · www.mazdaautohaz.hu</small></div>
 <h1>GÉPJÁRMŰ ÁLLAPOTFELMÉRŐ LAP</h1></header>
 <main>
@@ -140,7 +146,7 @@ button:disabled{opacity:.6;cursor:wait}
 <div class="grid"><div class="field"><label>Állapotfelmérést végezte:</label><input type="text"></div><div class="field"><label>Kakasd,</label><input type="date"></div></div>
 <p>Büntetőjogi felelőssége tudatában kijelenti, hogy a megadott adatok a valóságnak megfelelnek.</p>
 <p>Gépkocsi tulajdonosa (megbízottja)　　Új Autó Értékesítő　　Használt autó értékesítő　　Munkafelvevő</p>
-<div class="grid"><div><div class="signature"></div><p>Vevő</p></div><div><div class="signature"></div><p>Eladó</p></div></div>
+<div class="grid"><div><div class="signature"><canvas class="sigpad" aria-label="Aláírás helye – írjon alá ujjal"></canvas><span class="sig-hint no-print">Írja alá ujjal</span><button type="button" class="sig-clear no-print">Törlés</button></div><p>Vevő</p></div><div><div class="signature"><canvas class="sigpad" aria-label="Aláírás helye – írjon alá ujjal"></canvas><span class="sig-hint no-print">Írja alá ujjal</span><button type="button" class="sig-clear no-print">Törlés</button></div><p>Eladó</p></div></div>
 </section>
 <div class="end-actions no-print"><button type="button" id="shareBtn" hidden onclick="exportDocs('share',this)">PDF + Word megosztása…</button><button type="button" class="secondary" onclick="resetForm()">Új felmérés kezdése</button></div><div class="html-export no-print"><button type="button" onclick="exportRecord()">Kitöltött adatlap mentése HTML-ként (közös meghajtóra)</button></div>
 </main>
@@ -181,7 +187,7 @@ function exportRecord(){
  const clone=document.documentElement.cloneNode(true);
  const originals=[...document.querySelectorAll('input,textarea,select')], copies=[...clone.querySelectorAll('input,textarea,select')];
  originals.forEach((el,i)=>{const c=copies[i];if(!c)return;if(el.type==='checkbox'||el.type==='radio'){if(el.checked)c.setAttribute('checked','checked');else c.removeAttribute('checked')}else if(el.type!=='file'){c.setAttribute('value',el.value);if(el.tagName==='TEXTAREA')c.textContent=el.value; if(el.tagName==='SELECT') [...c.options].forEach((o,j)=>{if(el.options[j]?.selected)o.setAttribute('selected','selected');else o.removeAttribute('selected')})}});
- clone.querySelectorAll('.actions,script,.modal,.html-export,.end-actions').forEach(x=>x.remove());clone.querySelectorAll('.no-print').forEach(x=>{if(x.querySelector('#photos'))x.remove()});
+ clone.querySelectorAll('.signature canvas').forEach((c,i)=>{const s=window.__sigImg&&window.__sigImg(i);if(s){const im=document.createElement('img');im.src=s;im.style.maxHeight='90px';c.replaceWith(im);}else c.remove();});clone.querySelectorAll('#nojsWarn,.sig-hint,.sig-clear').forEach(x=>x.remove());clone.querySelectorAll('.actions,script,.modal,.html-export,.end-actions').forEach(x=>x.remove());clone.querySelectorAll('.no-print').forEach(x=>{if(x.querySelector('#photos'))x.remove()});
  const blob=new Blob(['<!DOCTYPE html>'+clone.outerHTML],{type:'text/html;charset=utf-8'});
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
  const v=[...document.querySelectorAll('input[type=text]')].find(x=>x.value.trim());const safe=(v?.value||'allapotfelmeres').replace(/[^a-z0-9áéíóöőúüű_-]/gi,'_').slice(0,35);
@@ -599,6 +605,7 @@ var FONT_ARIMO_ITAL="AAEAAAAQAQAABAAAR0RFRn2JgK8ABJysAAACJEdQT1PREJkyAASe0AAAhRZ
    ============================================================ */
 (function(){
 'use strict';
+const nojs=document.getElementById('nojsWarn');if(nojs)nojs.remove();
 
 /* ---------- Autó rajz: kattintható téglalapok ---------- */
 const CAR_W=750, CAR_H=818;
@@ -678,11 +685,45 @@ async function onPhotoFiles(input){for(const file of [...input.files]){try{const
   input.value='';}
 document.querySelectorAll('.photo-input').forEach(inp=>inp.addEventListener('change',()=>onPhotoFiles(inp)));
 
+/* ---------- Aláírás ujjal (Vevő / Eladó) ---------- */
+const SIG_KEY='hilcz_alairas_v1';let sigs={};
+try{sigs=JSON.parse(localStorage.getItem(SIG_KEY)||'{}')||{};}catch(e){sigs={};}
+const saveSigs=()=>{try{localStorage.setItem(SIG_KEY,JSON.stringify(sigs));}catch(e){}};
+const sigPads=[];
+document.querySelectorAll('.signature').forEach((box,k)=>{
+  box.dataset.k=k;const cv=box.querySelector('canvas.sigpad');if(!cv)return;const g=cv.getContext('2d');
+  let last=null,bb=null,dpr=1;
+  function setup(){const r=cv.getBoundingClientRect();if(!r.width)return;dpr=window.devicePixelRatio||1;
+    cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr);g.setTransform(dpr,0,0,dpr,0,0);
+    g.lineWidth=2.2;g.lineCap='round';g.lineJoin='round';g.strokeStyle='#0b2a6b';redraw();}
+  function redraw(){const s=sigs[k];if(!s)return;const im=new Image();im.onload=()=>g.drawImage(im,s.x,s.y,s.cw,s.ch);im.src=s.src;}
+  const pos=e=>{const r=cv.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top];};
+  const grow=p=>{bb=bb?[Math.min(bb[0],p[0]),Math.min(bb[1],p[1]),Math.max(bb[2],p[0]),Math.max(bb[3],p[1])]:[p[0],p[1],p[0],p[1]];};
+  cv.addEventListener('pointerdown',e=>{e.preventDefault();try{cv.setPointerCapture(e.pointerId);}catch(_){}
+    last=pos(e);g.beginPath();g.moveTo(last[0],last[1]);g.lineTo(last[0]+0.1,last[1]+0.1);g.stroke();grow(last);});
+  cv.addEventListener('pointermove',e=>{if(!last)return;e.preventDefault();const list=e.getCoalescedEvents?e.getCoalescedEvents():[e];
+    for(const ev of (list.length?list:[e])){const p=pos(ev);g.beginPath();g.moveTo(last[0],last[1]);g.lineTo(p[0],p[1]);g.stroke();last=p;grow(p);}});
+  const end=()=>{if(!last)return;last=null;commit();};
+  cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+  cv.addEventListener('touchmove',e=>e.preventDefault(),{passive:false}); // régebbi iOS: ne görgessen aláírás közben
+  function commit(){const r=cv.getBoundingClientRect(),s=sigs[k];let b=bb;bb=null;if(!b)return;
+    if(s)b=[Math.min(b[0],s.x),Math.min(b[1],s.y),Math.max(b[2],s.x+s.cw),Math.max(b[3],s.y+s.ch)];
+    const pad=4,x0=Math.max(0,b[0]-pad),y0=Math.max(0,b[1]-pad),x1=Math.min(r.width,b[2]+pad),y1=Math.min(r.height,b[3]+pad);
+    const w=Math.max(2,x1-x0),h=Math.max(2,y1-y0),t=document.createElement('canvas');t.width=Math.round(w*dpr);t.height=Math.round(h*dpr);
+    t.getContext('2d').drawImage(cv,Math.round(x0*dpr),Math.round(y0*dpr),t.width,t.height,0,0,t.width,t.height);
+    sigs[k]={src:t.toDataURL('image/png'),w:t.width,h:t.height,x:x0,y:y0,cw:w,ch:h};saveSigs();}
+  function clear(){g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,cv.width,cv.height);g.setTransform(dpr,0,0,dpr,0,0);delete sigs[k];bb=null;saveSigs();}
+  const btn=box.querySelector('.sig-clear');if(btn)btn.onclick=clear;
+  sigPads.push({setup,clear});setup();});
+let rsT;window.addEventListener('resize',()=>{clearTimeout(rsT);rsT=setTimeout(()=>sigPads.forEach(p=>p.setup()),200);});
+function clearAllSigs(){sigPads.forEach(p=>p.clear());sigs={};try{localStorage.removeItem(SIG_KEY);}catch(e){}}
+window.__sigImg=i=>sigs[i]&&sigs[i].src;
+
 /* ---------- Új felmérés ---------- */
 window.resetForm=async function(){
   if(!confirm('Új felmérést kezd? A jelenlegi adatok, rajz-jelölések és fotók törlődnek erről a készülékről.\n(A már letöltött PDF és Word fájlokat ez nem érinti.)'))return;
   formFields().forEach(x=>{if(x.type==='checkbox'||x.type==='radio')x.checked=false;else x.value='';});
-  boxVals.fill('');BOXES.forEach((_,i)=>renderBox(i));photos=[];gallery.innerHTML='';
+  boxVals.fill('');BOXES.forEach((_,i)=>renderBox(i));clearAllSigs();photos=[];gallery.innerHTML='';
   try{localStorage.removeItem(LS_KEY);}catch(e){}await idb.clear();window.scrollTo(0,0);};
 
 /* ============================================================
@@ -743,7 +784,7 @@ function walkSection(container,body){
     if(el.classList.contains('rowfield')){const lab=el.children[0],val=[...el.children].slice(1);
       body.push({t:'row',label:textRuns(clean(lab.textContent)),runs:runsOf(val)});continue;}
     if(el.classList.contains('grid')){
-      if(el.querySelector('.signature')){body.push({t:'sig',caps:[...el.querySelectorAll('.signature + p')].map(p=>clean(p.textContent))});continue;}
+      if(el.querySelector('.signature')){body.push({t:'sig',items:[...el.querySelectorAll('.signature')].map(s=>({cap:clean(s.nextElementSibling?s.nextElementSibling.textContent:''),sig:sigs[s.dataset.k]||null,k:s.dataset.k}))});continue;}
       body.push({t:'grid',fields:[...el.children].map(f=>{const lab=f.querySelector(':scope > label');
         return {label:textRuns(clean(lab?lab.textContent:'')),runs:runsOf([...f.childNodes].filter(n=>n!==lab))};})});continue;}
     if(tag==='TABLE'){body.push({t:'table',rows:[...el.rows].map(tr=>[...tr.cells].map(td=>({runs:runsOf(td.childNodes),th:td.tagName==='TH'})))});continue;}
@@ -842,7 +883,9 @@ function layout(model){
       else if(b.t==='p')items.push(pItem(b.b?b.runs.map(x=>({...x,b:1})):b.runs));
       else if(b.t==='h3'){items.push(pItem([{text:b.text,b:1}],{size:10,lh:13,keep:true,color:C.head}));}
       else if(b.t==='sig'){const t=TBL([CWTW/2,CWTW/2],false);const line='_'.repeat(42);
-        items.push(rowItem(t,b.caps.map(c=>({paras:[para([],{lh:14}),para([],{lh:14}),para([{text:line}],{align:'center'}),para([{text:c}],{align:'center'})]}))));}
+        items.push(rowItem(t,b.items.map(c=>{let top=para([],{lh:44});
+          if(c.sig){let h=40,w=h*c.sig.w/c.sig.h;if(w>220){w=220;h=w*c.sig.h/c.sig.w;}top={img:{src:c.sig.src,w,h,id:'sig'+c.k}};}
+          return {paras:[top,para([{text:line}],{align:'center'}),para([{text:c.cap}],{align:'center'})]};})));}
       else if(b.t==='diagram'){items.push({k:'diagram',h:0});items.push({k:'brk'});}
       else if(b.t==='photos'){const t=TBL([CWTW/2,CWTW/2]);const colW=CW/2-CM.l-CM.r;
         for(let i=0;i<photos.length;i+=2){const cells=[photos[i],photos[i+1]].map((ph,k)=>{if(!ph)return {paras:[para([])]};
